@@ -22,7 +22,7 @@
   <h3>Read the hello-world example</h3>
   <p>Open <code>examples/hello-world.rs</code> and read it from top to bottom. It does three things:
     it builds a list of messages, draws text into them, and sends the list to the badge.</p>
-  <table>
+  <table class="stack">
     <thead><tr><th>Code</th><th>What it does</th></tr></thead>
     <tbody>
       <tr><td><code>#![warn(clippy::all, clippy::pedantic)]</code></td><td>Turns on extra warnings from Clippy, Rust's linter. They only appear when you run <code>cargo clippy</code>. A normal build ignores this line.</td></tr>
@@ -48,7 +48,7 @@
   <p><strong>Cargo</strong> is Rust's build tool and package manager. It reads the project's <code>Cargo.toml</code>, downloads the
     libraries (called <em>crates</em>) the project depends on from <a href="https://crates.io">crates.io</a>, compiles everything,
     and runs the program. You use the same few commands in every Rust project.</p>
-  <table>
+  <table class="stack">
     <thead><tr><th>Command</th><th>What it does</th></tr></thead>
     <tbody>
       <tr><td><code>cargo build</code></td><td>Downloads missing dependencies and compiles the project into <code>target/</code>.</td></tr>
@@ -59,7 +59,7 @@
     </tbody>
   </table>
   <p>The first build is slow because Cargo downloads and compiles every dependency. Later builds only recompile what changed.</p>
-  <table>
+  <table class="stack">
     <thead><tr><th>File or folder</th><th>What it is</th></tr></thead>
     <tbody>
       <tr><td><code>Cargo.toml</code></td><td>The project's description: its name, its dependencies, and its options. See below.</td></tr>
@@ -84,7 +84,7 @@ hidapi = { version = "2.6.6", optional = true }  # USB access; only included whe
 [features]
 default = ["embedded-graphics", "usb-hid"]       # features switched on by default
 usb-hid = ["dep:hidapi"]                         # the usb-hid feature pulls in hidapi</code></pre>
-  <table>
+  <table class="stack">
     <thead><tr><th>Section</th><th>What goes in it</th></tr></thead>
     <tbody>
       <tr><td><code>[package]</code></td><td>Name, version, and language edition of the project.</td></tr>
