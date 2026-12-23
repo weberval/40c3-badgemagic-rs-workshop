@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference and links · Workshop</title>
+  <meta name="description" content="Hands-on workshop: write Rust code for an LED badge and flash it to real hardware. Based on the 40C3 session by FOSSASIA.">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Workshop"><a class="brand" href="index.html">Badge Workshop</a><a href="step-1.html">1 · Setup</a><a href="step-2.html">2 · Flash</a><a href="step-3-1.html">3/1 · Coders</a><a href="step-3-2.html">3/2 · Non-coders</a><a href="step-4.html">4 · Show</a><a href="troubleshooting.html">Troubleshooting</a><a href="reference.html" class="active">Reference</a></nav>
+
+<main>
+
+<section id="reference" class="card">
+  <h2>Reference</h2>
+
+  <h3>Display modes</h3>
+  <table>
+    <thead><tr><th>Mode</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>Left</code></td><td>The text moves to the left, like a news ticker (default)</td></tr>
+      <tr><td><code>Right</code></td><td>The text moves to the right</td></tr>
+      <tr><td><code>Up</code></td><td>Enter from the bottom, move up</td></tr>
+      <tr><td><code>Down</code></td><td>Enter from the top, move down</td></tr>
+      <tr><td><code>Center</code></td><td>Centered, no animation</td></tr>
+      <tr><td><code>Fast</code></td><td>Animation frames 48 px apart (44 px visible)</td></tr>
+      <tr><td><code>Drop</code></td><td>Rows drop in from the top</td></tr>
+      <tr><td><code>Curtain</code></td><td>A curtain opens to reveal the message</td></tr>
+      <tr><td><code>Laser</code></td><td>A laser reveals the message from left to right</td></tr>
+    </tbody>
+  </table>
+  <p class="note">In a config file, write the mode in lower case, for example <code>mode = "left"</code>. Descriptions follow
+    <code>src/protocol.rs</code> and <code>demo/effects.toml</code> upstream. Try each mode on the badge to see the exact motion.</p>
+
+  <h3>Speeds</h3>
+  <table>
+    <thead><tr><th>Value</th><th>Rust</th><th>Approx. FPS</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td><code>Speed::Fps1_2</code></td><td>1.2</td></tr>
+      <tr><td>1</td><td><code>Speed::Fps1_3</code></td><td>1.3</td></tr>
+      <tr><td>2</td><td><code>Speed::Fps2</code></td><td>2</td></tr>
+      <tr><td>3</td><td><code>Speed::Fps2_4</code></td><td>2.4</td></tr>
+      <tr><td>4 (default)</td><td><code>Speed::Fps2_8</code></td><td>2.8</td></tr>
+      <tr><td>5</td><td><code>Speed::Fps4_5</code></td><td>4.5</td></tr>
+      <tr><td>6</td><td><code>Speed::Fps7_5</code></td><td>7.5</td></tr>
+      <tr><td>7</td><td><code>Speed::Fps15</code></td><td>15</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Core API cheat sheet</h3>
+  <pre><code class="language-rust">PayloadBuffer::new()                          // empty payload
+payload.set_brightness(Brightness::Half)     // whole badge
+payload.add_message_drawable(style, &amp;text)  // embedded-graphics content
+payload.add_message(style, columns)          // raw pixels, one column = 8 px wide
+msg.set((x, y), State::On)                   // one pixel on the raw buffer
+Device::single()?.write(payload)?            // send it over USB
+Device::list_all()?                          // list all USB HID devices, not only badges</code></pre>
+</section>
+
+<section id="links" class="card">
+  <h2>Links and credits</h2>
+  <ul>
+    <li><a href="https://github.com/fossasia/badgemagic-rs">badgemagic-rs</a>: the library and CLI used in this workshop</li>
+    <li><a href="https://events.ccc.de/congress/2026/hub/en/event/hands-on-programming-led-badges-with-rust-93/">40C3 event page</a></li>
+    <li><a href="https://badgemagic.fossasia.org">badgemagic.fossasia.org</a></li>
+    <li><a href="https://doc.rust-lang.org/book/">The Rust Book</a> for next steps</li>
+  </ul>
+  <p class="note">badgemagic-rs is dual-licensed under MIT or Apache-2.0.</p>
+</section>
+
+<nav class="pager" aria-label="Pages"><a class="prev" href="troubleshooting.html">← Troubleshooting</a></nav>
+
+</main>
+
+<footer class="site-footer">
+  <p>Workshop material for the 40C3 session “Hands-On: Programming LED Badges with Rust”.</p>
+  <p class="disclaimer"><strong>Disclaimer:</strong> This website was created with the help of AI. The content was reviewed by a person before publishing. The upstream <a href="https://github.com/fossasia/badgemagic-rs">badgemagic-rs</a> repository is the reference for the code.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

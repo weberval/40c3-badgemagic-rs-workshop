@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Step 1: Set up the Rust toolchain · Workshop</title>
+  <meta name="description" content="Hands-on workshop: write Rust code for an LED badge and flash it to real hardware. Based on the 40C3 session by FOSSASIA.">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Workshop"><a class="brand" href="index.html">Badge Workshop</a><a href="step-1.html" class="active">1 · Setup</a><a href="step-2.html">2 · Flash</a><a href="step-3-1.html">3/1 · Coders</a><a href="step-3-2.html">3/2 · Non-coders</a><a href="step-4.html">4 · Show</a><a href="troubleshooting.html">Troubleshooting</a><a href="reference.html">Reference</a></nav>
+
+<main>
+
+<section id="step-1" class="card">
+  <h2><span class="step-no">1</span> Set up the Rust toolchain <span class="time">0–15 min</span></h2>
+
+  <h3>Install the build dependencies</h3>
+  <p>Rust needs a linker from your system, and the USB library contains some C code, so you need a C compiler too.
+    On Linux you also need the <code>libudev</code> headers for USB, and the D-Bus headers for the Bluetooth support in the
+    command-line program from step 3/2. Open the entry for your system:</p>
+
+  <details class="distro">
+    <summary>Debian and Ubuntu</summary>
+    <pre><code class="language-sh">sudo apt-get update
+sudo apt-get install -y build-essential pkg-config libudev-dev libdbus-1-dev curl git</code></pre>
+  </details>
+
+  <details class="distro">
+    <summary>Arch Linux</summary>
+    <p>This also installs Rust, so you can skip the rustup command in the next section. The <code>libudev</code> headers are
+      already part of the base system.</p>
+    <pre><code class="language-sh">sudo pacman -S --needed gcc pkgconf dbus git rustup
+rustup default stable</code></pre>
+    <p class="note">The <code>rustup</code> package conflicts with the <code>rust</code> package. If you already have
+      <code>rust</code> installed and up to date, keep it and leave out <code>rustup</code> and the second command.</p>
+  </details>
+
+  <details class="distro">
+    <summary>Fedora</summary>
+    <pre><code class="language-sh">sudo dnf install -y gcc pkgconf-pkg-config systemd-devel dbus-devel curl git</code></pre>
+  </details>
+
+  <details class="distro">
+    <summary>macOS</summary>
+    <p>Install Apple's command line tools. They include a C compiler, a linker and git:</p>
+    <pre><code class="language-sh">xcode-select --install</code></pre>
+  </details>
+
+  <details class="distro">
+    <summary>Windows</summary>
+    <p>Rust needs the Visual Studio C++ build tools and a Windows SDK. If they are missing, the Rust installer in the next
+      section offers to install them. Accept that offer. It is a large download, so do it before the workshop if you can.</p>
+    <p>Install git from <a href="https://git-scm.com/downloads">git-scm.com</a>.</p>
+  </details>
+
+  <h3>Install Rust</h3>
+  <p>Install Rust with <a href="https://rustup.rs">rustup</a>, the official installer. On Linux and macOS:</p>
+  <pre><code class="language-sh">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre>
+  <p>On Windows, download and run <code>rustup-init.exe</code> from <a href="https://rustup.rs">rustup.rs</a>.</p>
+  <p>Open a new terminal, then check the install:</p>
+  <pre><code class="language-sh">cargo --version
+rustc --version
+git --version</code></pre>
+  <p class="note">You need Rust 1.89 or newer. If you installed Rust with rustup earlier, update it with
+    <code>rustup update stable</code>. The Rust packages in some Linux distributions are too old, so use rustup there.</p>
+
+  <h3>Get the code</h3>
+  <pre><code class="language-sh">git clone https://github.com/fossasia/badgemagic-rs
+cd badgemagic-rs</code></pre>
+  <p>The first build downloads and compiles the dependencies, which takes a few minutes. Start it now so it is ready for step 2:</p>
+  <pre><code class="language-sh">cargo build --example hello-world</code></pre>
+
+  <div class="callout tip">
+    <strong>Stuck on setup?</strong> Pair up with a neighbour and raise your hand so a facilitator can help.
+  </div>
+</section>
+
+<nav class="pager" aria-label="Pages"><a class="prev" href="index.html">← Overview</a><a class="next" href="step-2.html">2 · Flash →</a></nav>
+
+</main>
+
+<footer class="site-footer">
+  <p>Workshop material for the 40C3 session “Hands-On: Programming LED Badges with Rust”.</p>
+  <p class="disclaimer"><strong>Disclaimer:</strong> This website was created with the help of AI. The content was reviewed by a person before publishing. The upstream <a href="https://github.com/fossasia/badgemagic-rs">badgemagic-rs</a> repository is the reference for the code.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

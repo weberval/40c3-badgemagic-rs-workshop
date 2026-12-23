@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Step 3/1: Create for coders · Workshop</title>
+  <meta name="description" content="Hands-on workshop: write Rust code for an LED badge and flash it to real hardware. Based on the 40C3 session by FOSSASIA.">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Workshop"><a href="index.html" class="brand">Badge Workshop</a><a href="step-1.html">1 · Setup</a><a href="step-2.html">2 · Flash</a><a href="step-3-1.html" class="active">3/1 · Coders</a><a href="step-3-2.html">3/2 · Non-coders</a><a href="step-4.html">4 · Show</a><a href="troubleshooting.html">Troubleshooting</a><a href="reference.html">Reference</a></nav>
+
+<main>
+
+<section id="step-3-coders" class="card">
+  <h2><span class="step-no">3/1</span> Create for coders <span class="time">25–40 min</span></h2>
+  <p>Copy the hello-world example to a new file and change it. Files in
+    <code>examples/</code> can use the <code>badgemagic</code> library and all of its dependencies, so there is nothing to install.</p>
+
+  <h3>Read the hello-world example</h3>
+  <p>Open <code>examples/hello-world.rs</code> and read it from top to bottom. It does three things:
+    it builds a list of messages, draws text into them, and sends the list to the badge.</p>
+  <table>
+    <thead><tr><th>Code</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>#![warn(clippy::all, clippy::pedantic)]</code></td><td>Turns on extra warnings from Clippy, Rust's linter. They only appear when you run <code>cargo clippy</code>. A normal build ignores this line.</td></tr>
+      <tr><td><code>use anyhow::Result;</code></td><td>Imports <code>Result</code> from the <code>anyhow</code> crate. A <code>Result</code> is either a success value or an error. The <code>anyhow</code> version accepts almost any error type, which keeps <code>main</code> short.</td></tr>
+      <tr><td><code>use badgemagic::{ ... };</code></td><td>Imports the items the program needs from the <code>badgemagic</code> library. The braces let you list several items from one path.</td></tr>
+      <tr><td><code>embedded_graphics::...</code></td><td>The drawing library badgemagic uses. <code>Point</code> is an (x, y) position, <code>MonoTextStyle</code> is a font plus a colour, and <code>BinaryColor::On</code> means the LED is lit.</td></tr>
+      <tr><td><code>fn main() -&gt; Result&lt;()&gt; {</code></td><td>The entry point. The program returns <code>Ok(())</code> on success, or an error, which Rust prints to the terminal before the program exits with a failure code.</td></tr>
+      <tr><td><code>let mut payload = PayloadBuffer::new();</code></td><td>Creates an empty payload, which is the list of messages sent to the badge. <code>mut</code> means it can be changed, because we add messages to it.</td></tr>
+      <tr><td><code>payload.add_message_drawable(Style::default().mode(Mode::Center), &amp;Text::new(...));</code></td><td>Adds one message. The <code>Style</code> decides how it appears (<code>Center</code> shows it without moving). The text is drawn into that message.</td></tr>
+      <tr><td><code>Point::new(0, 8)</code></td><td>Where the text goes. x is the left edge. y is the <em>baseline</em>, the row the letters stand on, not the top of the text. Rows are numbered from 0 at the top to 10 at the bottom, so 8 leaves two rows for the tails of letters like "g".</td></tr>
+      <tr><td><code>MonoTextStyle::new(&amp;...::FONT_6X9, BinaryColor::On)</code></td><td>Uses the 6×9 pixel font, where each character fits in a box 6 pixels wide and 9 high. The second message uses the smaller <code>FONT_4X6</code>.</td></tr>
+      <tr><td><code>.z_stack(Text::new("World", ...))</code></td><td>Draws a second text into the same message. The second message uses this to show "Hello" and "World" together. The method comes from the <code>DrawableLayoutExt</code> trait, which is why the example imports it.</td></tr>
+      <tr><td><code>Device::single()?.write(payload)?;</code></td><td>Finds the connected badge and sends the payload to it. It returns an error if there is no badge, or more than one.</td></tr>
+      <tr><td><code>Ok(())</code></td><td>The return value of <code>main</code>: success, with no further data. There is no semicolon, because the last expression in a function is what it returns.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>What is <code>?</code>?</strong> It is the error check. If the call before it returned an error, the function stops
+    there and returns that error. If it succeeded, <code>?</code> unwraps the value and the program continues.
+  </div>
+
+  <h3>How Cargo works</h3>
+  <p><strong>Cargo</strong> is Rust's build tool and package manager. It reads the project's <code>Cargo.toml</code>, downloads the
+    libraries (called <em>crates</em>) the project depends on from <a href="https://crates.io">crates.io</a>, compiles everything,
+    and runs the program. You use the same few commands in every Rust project.</p>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>cargo build</code></td><td>Downloads missing dependencies and compiles the project into <code>target/</code>.</td></tr>
+      <tr><td><code>cargo check</code></td><td>Checks that the code compiles without producing a program. It is faster than <code>build</code>.</td></tr>
+      <tr><td><code>cargo run --example hello-world</code></td><td>Builds and runs <code>examples/hello-world.rs</code>.</td></tr>
+      <tr><td><code>cargo test</code></td><td>Runs the project's tests.</td></tr>
+      <tr><td><code>cargo clippy</code></td><td>Checks the code and suggests improvements.</td></tr>
+    </tbody>
+  </table>
+  <p>The first build is slow because Cargo downloads and compiles every dependency. Later builds only recompile what changed.</p>
+  <table>
+    <thead><tr><th>File or folder</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>Cargo.toml</code></td><td>The project's description: its name, its dependencies, and its options. See below.</td></tr>
+      <tr><td><code>Cargo.lock</code></td><td>The exact versions Cargo picked for every dependency, so builds are repeatable. Cargo writes it for you, and <code>cargo update</code> moves it to newer compatible versions.</td></tr>
+      <tr><td><code>examples/</code></td><td>Small programs you can run with <code>cargo run --example NAME</code>. Each <code>.rs</code> file here is found automatically, so a new file such as <code>examples/my-message.rs</code> needs no change to <code>Cargo.toml</code>.</td></tr>
+      <tr><td><code>target/</code></td><td>Build output created by Cargo. Never edit it. It is safe to delete, and Cargo rebuilds it.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>What Cargo.toml is</h3>
+  <p><code>Cargo.toml</code> is written in TOML, a plain text format made of <code>key = value</code> lines grouped under
+    <code>[sections]</code>. Here are some lines from the badgemagic project's file:</p>
+  <pre><code class="language-toml">[package]
+name = "badgemagic"          # the name of this project
+version = "0.1.0"            # its version number
+edition = "2021"             # the Rust language edition it uses
+
+[dependencies]
+anyhow = "1.0.102"           # needed for Result; "1.0.102" allows 1.0.102 or any newer 1.x
+hidapi = { version = "2.6.6", optional = true }  # USB access; only included when its feature is on
+
+[features]
+default = ["embedded-graphics", "usb-hid"]       # features switched on by default
+usb-hid = ["dep:hidapi"]                         # the usb-hid feature pulls in hidapi</code></pre>
+  <table>
+    <thead><tr><th>Section</th><th>What goes in it</th></tr></thead>
+    <tbody>
+      <tr><td><code>[package]</code></td><td>Name, version, and language edition of the project.</td></tr>
+      <tr><td><code>[dependencies]</code></td><td>Crates the project uses, each with a version. Cargo downloads them automatically.</td></tr>
+      <tr><td><code>[features]</code></td><td>Optional parts of the project that can be switched on or off.</td></tr>
+      <tr><td><code>[[example]]</code></td><td>Settings for one example program. Most examples need no entry, because Cargo finds them automatically.</td></tr>
+    </tbody>
+  </table>
+  <p class="note">A version such as <code>"1.0.102"</code> means "this version or a compatible newer one", so never 2.0.
+    For versions below 1.0, the second number counts as the breaking one: <code>"0.8.2"</code> allows 0.8.3, but not 0.9.</p>
+
+  <h3>3a. Scrolling text</h3>
+  <p>Create <code>examples/my-message.rs</code> with the code below, then run it with
+    <code>cargo run --example my-message</code>. The first message scrolls (<code>Mode::Left</code>) at a medium speed.
+    The second message is centered, blinks and has a border. The badge plays the messages one after the other.</p>
+  <pre><code class="language-rust">use anyhow::Result;
+use badgemagic::{
+    embedded_graphics::{
+        geometry::Point,
+        mono_font::{iso_8859_1::FONT_6X9, MonoTextStyle},
+        pixelcolor::BinaryColor,
+        text::Text,
+    },
+    protocol::{Brightness, Mode, PayloadBuffer, Speed, Style},
+    usb_hid::Device,
+};
+
+fn main() -&gt; Result&lt;()&gt; {
+    let mut payload = PayloadBuffer::new();
+    payload.set_brightness(Brightness::Half);
+
+    payload.add_message_drawable(
+        Style::default().mode(Mode::Left).speed(Speed::Fps4_5),
+        &amp;Text::new(
+            "Hello Rust!",
+            Point::new(0, 8),
+            MonoTextStyle::new(&amp;FONT_6X9, BinaryColor::On),
+        ),
+    );
+
+    payload.add_message_drawable(
+        Style::default().mode(Mode::Center).blink().border(),
+        &amp;Text::new(
+            "Badge!",
+            Point::new(0, 8),
+            MonoTextStyle::new(&amp;FONT_6X9, BinaryColor::On),
+        ),
+    );
+
+    Device::single()?.write(payload)?;
+    Ok(())
+}</code></pre>
+
+  <h3>3b. Try the options</h3>
+  <p>Change one value at a time and run again. These are the knobs:</p>
+  <ul>
+    <li><code>mode</code>: <code>Left</code>, <code>Right</code>, <code>Up</code>, <code>Down</code>, <code>Center</code>, <code>Fast</code>, <code>Drop</code>, <code>Curtain</code>, <code>Laser</code> (see the <a href="reference.html">reference</a>)</li>
+    <li><code>speed</code>: <code>Speed::Fps1_2</code> up to <code>Speed::Fps15</code></li>
+    <li><code>.blink()</code> and <code>.border()</code> on a style</li>
+    <li><code>Brightness::Full</code>, <code>ThreeQuarters</code>, <code>Half</code>, <code>OneQuarter</code></li>
+    <li>Up to <strong>8 messages</strong> per payload. The program panics (stops with an error) if you add a ninth.</li>
+  </ul>
+  <div class="callout">
+    <strong>Careful with <code>Point</code>:</strong> drawing text outside the 11 rows makes the program panic with
+    "tried to draw pixel outside the display area". With <code>FONT_6X9</code>, a y from 6 to 8 is safe for every character, including umlauts.
+    Long text is fine, because the message grows to fit its width.
+  </div>
+
+  <h3>3c. Pixel animation</h3>
+  <p>Text is only one option. You can set individual pixels with <code>set((x, y), State::On)</code>.
+    The screen is <strong>44 × 11 pixels</strong>. In <code>Fast</code> mode, frames sit <strong>48 px apart</strong>
+    (44 px visible, then a 4 px gap). This example puts 8 frames of a moving square into one message.
+    <code>set</code> ignores pixels outside the message, so a mistake here gives a wrong picture, not a panic.</p>
+  <p>Create <code>examples/my-animation.rs</code> and run it with <code>cargo run --example my-animation</code>:</p>
+  <pre><code class="language-rust">use anyhow::Result;
+use badgemagic::{
+    protocol::{Mode, PayloadBuffer, Speed, State, Style},
+    usb_hid::Device,
+};
+
+const FRAME_PITCH: usize = 48; // frames start every 48 px (44 px + 4 px gap)
+const FRAMES: usize = 8;
+
+fn main() -&gt; Result&lt;()&gt; {
+    let mut payload = PayloadBuffer::new();
+
+    // One message holding all frames side by side. Length is in 8-pixel columns.
+    let columns = FRAMES * FRAME_PITCH / 8;
+    let mut msg = payload.add_message(
+        Style::default().mode(Mode::Fast).speed(Speed::Fps7_5),
+        columns,
+    );
+
+    for frame in 0..FRAMES {
+        let x0 = frame * FRAME_PITCH; // where this frame starts
+        let square_x = frame * 4; // the square moves 4 px per frame
+        for dy in 0..3 {
+            for dx in 0..3 {
+                msg.set((x0 + square_x + dx, 4 + dy), State::On);
+            }
+        }
+    }
+
+    Device::single()?.write(payload)?;
+    Ok(())
+}</code></pre>
+
+  <div class="callout">
+    <strong>Ideas to try next:</strong>
+    <ul>
+      <li>Make the square bounce back, or move it up and down instead.</li>
+      <li>Draw a smiley or a heart with <code>set</code> calls.</li>
+      <li>Use an ASCII-art <code>bitstring</code> in a config file instead (see <a href="step-3-2.html">Create for non-coders</a>).</li>
+    </ul>
+  </div>
+
+</section>
+
+<nav class="pager" aria-label="Pages"><a class="prev" href="step-2.html">← 2 · Flash</a><a class="next" href="step-3-2.html">3/2 · Non-coders →</a></nav>
+
+</main>
+
+<footer class="site-footer">
+  <p>Workshop material for the 40C3 session “Hands-On: Programming LED Badges with Rust”.</p>
+  <p class="disclaimer"><strong>Disclaimer:</strong> This website was created with the help of AI. The content was reviewed by a person before publishing. The upstream <a href="https://github.com/fossasia/badgemagic-rs">badgemagic-rs</a> repository is the reference for the code.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

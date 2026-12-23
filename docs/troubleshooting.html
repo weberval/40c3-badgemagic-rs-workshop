@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting · Workshop</title>
+  <meta name="description" content="Hands-on workshop: write Rust code for an LED badge and flash it to real hardware. Based on the 40C3 session by FOSSASIA.">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Workshop"><a class="brand" href="index.html">Badge Workshop</a><a href="step-1.html">1 · Setup</a><a href="step-2.html">2 · Flash</a><a href="step-3-1.html">3/1 · Coders</a><a href="step-3-2.html">3/2 · Non-coders</a><a href="step-4.html">4 · Show</a><a href="troubleshooting.html" class="active">Troubleshooting</a><a href="reference.html">Reference</a></nav>
+
+<main>
+
+<section id="troubleshooting" class="card">
+  <h2>Troubleshooting</h2>
+  <dl class="faq">
+    <dt>The build fails with an error about <code>libudev</code>, <code>dbus-1</code> or <code>pkg-config</code> (Linux)</dt>
+    <dd>A build dependency is missing. Run the install command for your distribution from <a href="step-1.html">step 1</a>, then build again.</dd>
+
+    <dt>The build fails with <code>linker `cc` not found</code> or <code>link.exe not found</code></dt>
+    <dd>The C compiler and linker are missing. See the build dependencies in <a href="step-1.html">step 1</a>.</dd>
+
+    <dt>The build fails because a package requires a newer <code>rustc</code></dt>
+    <dd>You need Rust 1.89 or newer. Run <code>rustup update stable</code>.</dd>
+
+    <dt>The program says <code>no device found</code></dt>
+    <dd>Use a cable that carries data. Unplug and replug the badge. Then list the USB devices the program can see:
+      <code>cargo run --features cli -- --transport usb --list-devices</code>.
+      The badge shows up with <code>vendor_id=0x0416 product_id=0x5020</code>.</dd>
+
+    <dt>The program says <code>multiple devices found</code></dt>
+    <dd>Connect only one badge at a time.</dd>
+
+    <dt>The program says <code>open device</code> and permission denied (Linux)</dt>
+    <dd>Your user may not have access to the USB device. As a quick test, build the program as usual and run only the finished
+      program with <code>sudo</code>: <code>sudo ./target/debug/examples/hello-world</code>. Don't use <code>sudo cargo</code>:
+      root usually can't find a rustup-installed <code>cargo</code>, and it can leave files in <code>target/</code> that you can't overwrite.
+      The permanent fix is a udev rule for this device. Ask a facilitator for help with it.</dd>
+
+    <dt>Panic: <code>tried to draw pixel outside the display area</code></dt>
+    <dd>The text is too high or too low. With <code>FONT_6X9</code>, use a y from 6 to 8 in <code>Point::new(x, y)</code>.</dd>
+
+    <dt>The program says <code>parse config</code></dt>
+    <dd>There is a mistake in the TOML file. Check for a misspelled option, and check that every message has exactly one of
+      <code>text</code>, <code>bitstring</code>, <code>img_file</code> or <code>gif_file</code>.</dd>
+
+    <dt>The program says <code>payload too long</code></dt>
+    <dd>All messages together must fit in 8192 bytes. Use fewer GIF frames or shorter messages.</dd>
+
+    <dt>The badge shows nothing new</dt>
+    <dd>Check the terminal for errors and confirm the program finished. Then unplug and replug the badge and run it again.</dd>
+
+    <dt>Panic: maximum number of supported messages reached</dt>
+    <dd>A payload holds at most 8 messages. Remove one.</dd>
+  </dl>
+</section>
+
+<nav class="pager" aria-label="Pages"><a class="prev" href="step-4.html">← 4 · Show</a><a class="next" href="reference.html">Reference →</a></nav>
+
+</main>
+
+<footer class="site-footer">
+  <p>Workshop material for the 40C3 session “Hands-On: Programming LED Badges with Rust”.</p>
+  <p class="disclaimer"><strong>Disclaimer:</strong> This website was created with the help of AI. The content was reviewed by a person before publishing. The upstream <a href="https://github.com/fossasia/badgemagic-rs">badgemagic-rs</a> repository is the reference for the code.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

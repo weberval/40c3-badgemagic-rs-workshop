@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Step 2: Flash a first program · Workshop</title>
+  <meta name="description" content="Hands-on workshop: write Rust code for an LED badge and flash it to real hardware. Based on the 40C3 session by FOSSASIA.">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Workshop"><a class="brand" href="index.html">Badge Workshop</a><a href="step-1.html">1 · Setup</a><a href="step-2.html" class="active">2 · Flash</a><a href="step-3-1.html">3/1 · Coders</a><a href="step-3-2.html">3/2 · Non-coders</a><a href="step-4.html">4 · Show</a><a href="troubleshooting.html">Troubleshooting</a><a href="reference.html">Reference</a></nav>
+
+<main>
+
+<section id="step-2" class="card">
+  <h2><span class="step-no">2</span> Flash a first program <span class="time">15–25 min</span></h2>
+  <p>Plug the badge into your laptop with the USB-C cable. The program finds it by its USB vendor and product ID (<code>0416:5020</code>), so you don't have to configure anything.</p>
+
+  <pre><code class="language-sh">cargo run --example hello-world</code></pre>
+
+  <p>The badge should show the messages from the example, including <strong>“Hello”</strong> and <strong>“World”</strong>.
+    The example is in <a href="https://github.com/fossasia/badgemagic-rs/blob/main/examples/hello-world.rs"><code>examples/hello-world.rs</code></a>.
+    Read it before you move on. It shows the three things every program does:</p>
+  <ol class="steps">
+    <li>Create a <code>PayloadBuffer</code>, which holds the messages to show.</li>
+    <li>Add one or more messages to it, each with a <code>Style</code> (how it moves) and some content (text or pixels).</li>
+    <li>Send it to the badge with <code>Device::single()?.write(payload)?</code>.</li>
+  </ol>
+
+  <div class="callout">
+    <strong>Nothing happens?</strong> Check the cable (charge-only cables won't work), unplug and replug the badge,
+    and check the terminal for errors.
+    See the <a href="troubleshooting.html">Troubleshooting</a> page.
+  </div>
+</section>
+
+<nav class="pager" aria-label="Pages"><a class="prev" href="step-1.html">← 1 · Setup</a><a class="next" href="step-3-1.html">3/1 · Coders →</a></nav>
+
+</main>
+
+<footer class="site-footer">
+  <p>Workshop material for the 40C3 session “Hands-On: Programming LED Badges with Rust”.</p>
+  <p class="disclaimer"><strong>Disclaimer:</strong> This website was created with the help of AI. The content was reviewed by a person before publishing. The upstream <a href="https://github.com/fossasia/badgemagic-rs">badgemagic-rs</a> repository is the reference for the code.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

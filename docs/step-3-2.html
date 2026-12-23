@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Step 3/2: Create for non-coders · Workshop</title>
+  <meta name="description" content="Hands-on workshop: write Rust code for an LED badge and flash it to real hardware. Based on the 40C3 session by FOSSASIA.">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Workshop"><a href="index.html" class="brand">Badge Workshop</a><a href="step-1.html">1 · Setup</a><a href="step-2.html">2 · Flash</a><a href="step-3-1.html">3/1 · Coders</a><a href="step-3-2.html" class="active">3/2 · Non-coders</a><a href="step-4.html">4 · Show</a><a href="troubleshooting.html">Troubleshooting</a><a href="reference.html">Reference</a></nav>
+
+<main>
+
+<section id="step-3-non-coders" class="card">
+  <h2><span class="step-no">3/2</span> Create for non-coders <span class="time">no Rust needed</span></h2>
+  <p>You don't need to write any Rust for this path. You build the command-line program that comes with the
+    badgemagic repository you cloned in step 1, write a short <code>config.toml</code> file that describes your
+    messages, and the program sends it to the badge.</p>
+
+  <h3>1. Build the program</h3>
+  <p>The command-line program is part of the <code>badgemagic-rs</code> folder from step 1. Open a terminal inside that
+    folder and build it with the <code>cli</code> feature:</p>
+  <pre><code class="language-sh">cargo run --features cli -- --help</code></pre>
+  <p>The first build takes a few minutes. When the help text appears, the program is ready.</p>
+  <p class="note">The D-Bus headers are installed with the dependencies in step 1.</p>
+
+  <h3>2. Write a config file</h3>
+  <p>Create a file called <code>config.toml</code> in the <code>badgemagic-rs</code> folder, next to <code>Cargo.toml</code>. Each <code>[[message]]</code>
+    block is one message, and a file can hold up to 8 of them:</p>
+  <pre><code class="language-toml">[[message]]
+blink = true
+border = true
+mode = "center"
+text = "Hello"
+
+[[message]]
+speed = 6
+mode = "left"
+text = "Scrolling text"</code></pre>
+  <p>Every message needs exactly one kind of content: <code>text</code>, <code>bitstring</code>, <code>img_file</code>, or
+    <code>gif_file</code>. You can leave out all the other options. These are the options:</p>
+  <table>
+    <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>text</code></td><td>The text to show.</td></tr>
+      <tr><td><code>bitstring</code></td><td>A picture drawn as text: <code>X</code> is an LED on, <code>_</code> is off. Use it instead of <code>text</code>.</td></tr>
+      <tr><td><code>mode</code></td><td>How the message appears: <code>left</code>, <code>right</code>, <code>up</code>, <code>down</code>, <code>center</code>, <code>fast</code>, <code>drop</code>, <code>curtain</code>, or <code>laser</code>.</td></tr>
+      <tr><td><code>speed</code></td><td>How fast the animation runs, from <code>0</code> (slowest) to <code>7</code> (fastest).</td></tr>
+      <tr><td><code>blink</code></td><td><code>true</code> makes the message blink.</td></tr>
+      <tr><td><code>border</code></td><td><code>true</code> draws a dotted border around the display.</td></tr>
+      <tr><td><code>img_file</code></td><td>A static image, such as a PNG, given as a file path. The program scales it to 11 pixels high and keeps the proportions. Bright pixels light up, dark ones stay off.</td></tr>
+      <tr><td><code>gif_file</code></td><td>An animated GIF, given as a file path. It is not resized, so it must already be exactly 44 × 11 pixels. Use it with <code>mode = "fast"</code>.</td></tr>
+    </tbody>
+  </table>
+  <p class="note">File paths are relative to the folder you run the command in, not to the config file.</p>
+  <p>A picture works like this. Every <code>X</code> lights an LED. A <code>bitstring</code> must have exactly 11 lines,
+    and every line must be the same length:</p>
+  <pre><code class="language-toml">[[message]]
+mode = "center"
+bitstring = """
+___XXXXX___
+__X_____X__
+_X_______X_
+X__XX_XX__X
+X__XX_XX__X
+X_________X
+X_XX___XX_X
+X__XXXXX__X
+_X__XXX__X_
+__X_____X__
+___XXXXX___
+"""</code></pre>
+
+  <h3>3. Send it to the badge</h3>
+  <p>Plug in the badge with the USB-C cable. From the <code>badgemagic-rs</code> folder, run:</p>
+  <pre><code class="language-sh">cargo run --features cli -- --transport usb config.toml</code></pre>
+  <p>Everything after <code>--</code> is passed to the program. The program reads <code>config.toml</code> from the folder
+    you run the command in. Change the file, run the command again, and the badge shows the new version.</p>
+  <p><code>cargo run</code> checks every time whether it has to rebuild, and it only works inside the project folder.
+    You can also build an optimised version once and run the program directly:</p>
+  <pre><code class="language-sh">cargo build --release --features cli
+./target/release/badgemagic --transport usb config.toml</code></pre>
+  <p>On Windows, the program is <code>target\release\badgemagic.exe</code>.</p>
+
+  <h3>Ready-made examples</h3>
+  <p>The <a href="https://github.com/weberval/badgemagic-rs-config-repository">badgemagic-rs-config-repository</a>
+    has ready-made configs and artwork. Go up one folder first, so that it ends up next to <code>badgemagic-rs</code> and not inside it:</p>
+  <pre><code class="language-sh">cd ..
+git clone https://github.com/weberval/badgemagic-rs-config-repository</code></pre>
+
+  <p>Try the hearts example. It shows static heart frames and then an animated GIF. Change into its folder first,
+    because the image paths in the file are relative to the folder you run the command in:</p>
+  <pre><code class="language-sh">cd badgemagic-rs-config-repository/general/hearts
+../../../badgemagic-rs/target/release/badgemagic --transport usb hearts.toml</code></pre>
+  <p class="note">This assumes both repositories sit side by side and you ran
+    <code>cargo build --release --features cli</code> above. On Windows, use backslashes and <code>badgemagic.exe</code>.</p>
+
+  <table>
+    <thead><tr><th>Folder</th><th>What it contains</th></tr></thead>
+    <tbody>
+      <tr><td><code>general/hearts</code></td><td>Seven static heart frames and an animated GIF, shown in <code>fast</code> mode.</td></tr>
+      <tr><td><code>general/heartbeat</code></td><td>A single animated GIF at speed 7.</td></tr>
+      <tr><td><code>general/templates.md</code></td><td>ASCII sprites you can copy into a <code>bitstring</code>.</td></tr>
+      <tr><td><code>personal/weva</code></td><td>A name badge that mixes a pixel picture with text messages.</td></tr>
+      <tr><td><code>personal/nicorn</code></td><td>A name badge that uses only text messages.</td></tr>
+    </tbody>
+  </table>
+
+  <p>A config can set the brightness for the whole badge with a top-level line. The badge has four levels:
+    <code>1</code>, <code>0.75</code>, <code>0.5</code>, and <code>0.25</code>. Other values are rounded to the nearest level.</p>
+  <pre><code class="language-toml">brightness = 0.5
+
+[[message]]
+mode = "center"
+text = "dim"</code></pre>
+  <div class="callout tip">
+    <strong>Make your own:</strong> copy one of the TOML files, change its <code>[[message]]</code> entries, and run it again.
+    Keep images and GIFs in the same folder as the config, and run the command from that folder.
+  </div>
+  <h3>Tools for making GIFs</h3>
+  <p>You can make your own animated GIFs and copy them into a config with <code>gif_file</code>. These tools help:</p>
+  <ul>
+    <li><a href="https://www.piskelapp.com/">Piskel</a>: a free pixel-art editor in the browser. It exports animated GIFs, which suits the 11-pixel display.</li>
+    <li><a href="https://www.gimp.org/">GIMP</a>: a free desktop image editor. Put each frame on its own layer, then export as an animated GIF.</li>
+    <li><a href="https://imagemagick.org/">ImageMagick</a>: a command-line tool. To make an animated GIF exactly 44 × 11 pixels, run <code>magick input.gif -coalesce -resize 44x11! output.gif</code>. The <code>!</code> forces the exact size, which can stretch the picture.</li>
+  </ul>
+  <p class="note">Static images (<code>img_file</code>) are scaled by the CLI, so you don't have to resize them.
+    Animated GIFs (<code>gif_file</code>) are not. Resize them to exactly 44 × 11 pixels before you use them.
+    The badge holds 8192 bytes in total, which is about 120 GIF frames for all messages together.</p>
+</section>
+
+<nav class="pager" aria-label="Pages"><a class="prev" href="step-3-1.html">← 3/1 · Coders</a><a class="next" href="step-4.html">4 · Show →</a></nav>
+
+</main>
+
+<footer class="site-footer">
+  <p>Workshop material for the 40C3 session “Hands-On: Programming LED Badges with Rust”.</p>
+  <p class="disclaimer"><strong>Disclaimer:</strong> This website was created with the help of AI. The content was reviewed by a person before publishing. The upstream <a href="https://github.com/fossasia/badgemagic-rs">badgemagic-rs</a> repository is the reference for the code.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
