@@ -20,14 +20,14 @@
     badgemagic repository you cloned in step 1, write a short <code>config.toml</code> file that describes your
     messages, and the program sends it to the badge.</p>
 
-  <h3>1. Build the program</h3>
+  <h3>3a. Build the program</h3>
   <p>The command-line program is part of the <code>badgemagic-rs</code> folder from step 1. Open a terminal inside that
     folder and build it with the <code>cli</code> feature:</p>
   <pre><code class="language-sh">cargo run --features cli -- --help</code></pre>
   <p>The first build takes a few minutes. When the help text appears, the program is ready.</p>
   <p class="note">The D-Bus headers are installed with the dependencies in step 1.</p>
 
-  <h3>2. Write a config file</h3>
+  <h3>3b. Write a config file</h3>
   <p>Create a file called <code>config.toml</code> in the <code>badgemagic-rs</code> folder, next to <code>Cargo.toml</code>. Each <code>[[message]]</code>
     block is one message, and a file can hold up to 8 of them:</p>
   <pre><code class="language-toml">[[message]]
@@ -74,7 +74,7 @@ __X_____X__
 ___XXXXX___
 """</code></pre>
 
-  <h3>3. Send it to the badge</h3>
+  <h3>3c. Send it to the badge</h3>
   <p>Plug in the badge with the USB-C cable. From the <code>badgemagic-rs</code> folder, run:</p>
   <pre><code class="language-sh">cargo run --features cli -- --transport usb config.toml</code></pre>
   <p>Everything after <code>--</code> is passed to the program. The program reads <code>config.toml</code> from the folder
