@@ -22,21 +22,36 @@
 
   <p>The badge should show the messages from the example, including <strong>“Hello”</strong> and <strong>“World”</strong>.
     The example is in <a href="https://github.com/fossasia/badgemagic-rs/blob/main/examples/hello-world.rs"><code>examples/hello-world.rs</code></a>.
-    Read it before you move on. It shows the three things every program does:</p>
+    Have a quick look at it if you're curious. Every badge program does the same three things:</p>
   <ol class="steps">
     <li>Create a <code>PayloadBuffer</code>, which holds the messages to show.</li>
     <li>Add one or more messages to it, each with a <code>Style</code> (how it moves) and some content (text or pixels).</li>
     <li>Send it to the badge with <code>Device::single()?.write(payload)?</code>.</li>
   </ol>
+  <p>You don't have to understand all of the code now. <a href="step-3-1.html">Step 3/1</a> takes this example apart
+    line by line and explains what each part does. Not keen on reading Rust code? That's fine too: continue with
+    <a href="step-3-2.html">step 3/2</a>, where you don't need any of it.</p>
 
   <div class="callout">
     <strong>Nothing happens?</strong> Check the cable (charge-only cables won't work), unplug and replug the badge,
     and check the terminal for errors.
     See the <a href="troubleshooting.html">Troubleshooting</a> page.
   </div>
+
+  <h3>Choose your path</h3>
+  <p>Once the badge shows the example, the workshop splits in two. Pick one path for step 3. Both take the same time,
+    and both let you make scrolling text and animations.</p>
+  <ul>
+    <li><a href="step-3-1.html"><strong>3/1 · Coders</strong></a>: you want to write code. You copy the Rust example,
+      change it, and draw your own pixel animation. You don't need to know Rust already.</li>
+    <li><a href="step-3-2.html"><strong>3/2 · Non-coders</strong></a>: you want to skip the code. You describe your
+      messages in a short config file, and a ready-made program sends them to the badge.</li>
+  </ul>
+  <p>Not sure? Start with 3/2. You can switch to the other path at any time. Both continue with
+    <a href="step-4.html">step 4</a>.</p>
 </section>
 
-<nav class="pager" aria-label="Pages"><a class="prev" href="step-1.html">← 1 · Setup</a><a class="next" href="step-3-1.html">3/1 · Coders →</a></nav>
+<nav class="pager" aria-label="Pages"><a class="prev" href="step-1.html">← 1 · Setup</a><a class="next" href="step-3-1.html">3/1 · Coders →</a><a href="step-3-2.html">3/2 · Non-coders →</a></nav>
 
 </main>
 
