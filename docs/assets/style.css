@@ -26,7 +26,6 @@
 :root {
   /* 40C3 theme colours */
   --bg: #001300;          /* page background, dark green-black */
-  --bg-panel: #0a1f0b;    /* cards: a step lighter than the page */
   --text: #ebedf0;
   --text-muted: rgba(235, 237, 240, 0.72);
   --green: #75b44b;       /* section titles, step numbers */
@@ -41,7 +40,6 @@
   --code-text: #f8f8f2;
   --border: rgba(235, 237, 240, 0.16);
 
-  --radius: 6px;
   --mono: "Hack", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --pixel: "Jersey 10", "Hack", ui-monospace, monospace;
 }
@@ -159,6 +157,7 @@ a:hover { color: var(--amber-hover); text-decoration: underline; }
 
 .pager {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
   margin: 1rem 0 2rem;
@@ -182,9 +181,7 @@ main {
 }
 
 .card {
-  background-color: var(--bg-panel);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
   padding: 1.5rem 1.6rem 1.3rem;
   margin-bottom: 1.4rem;
 }
@@ -245,7 +242,6 @@ code {
   color: var(--amber);
   background-color: rgba(255, 188, 64, 0.1);
   padding: 0.05rem 0.3rem;
-  border-radius: 3px;
 }
 
 pre {
@@ -255,7 +251,6 @@ pre {
   background-color: var(--code-bg);
   color: var(--code-text);
   border-left: 3px solid var(--green);
-  border-radius: var(--radius);
   overflow-x: auto;
   font-size: 0.85rem;
   line-height: 1.5;
@@ -276,7 +271,6 @@ pre code {
   color: var(--bg);
   background-color: var(--amber);
   border: 0;
-  border-radius: 3px;
   padding: 0.15rem 0.55rem;
   cursor: pointer;
 }
@@ -289,7 +283,6 @@ pre code {
   padding: 0.8rem 1rem;
   background-color: rgba(248, 138, 48, 0.1);
   border-left: 4px solid var(--orange);
-  border-radius: 0 var(--radius) var(--radius) 0;
 }
 .callout.tip {
   background-color: rgba(21, 173, 163, 0.12);
@@ -350,12 +343,8 @@ tbody tr:hover { background-color: rgba(117, 180, 75, 0.06); }
 #links           { --accent: var(--text); }
 
 .card {
-  background-image: linear-gradient(180deg,
-    color-mix(in srgb, var(--accent) 14%, transparent) 0,
-    transparent 170px);
   border: 1px solid var(--border);
   border-left: 8px solid var(--accent);
-  border-radius: 0 var(--radius) var(--radius) 0;
   padding-left: 1.8rem;
 }
 
@@ -403,7 +392,6 @@ details.distro {
   margin: 0.7rem 0;
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
-  border-radius: 0 var(--radius) var(--radius) 0;
   background-color: rgba(235, 237, 240, 0.03);
 }
 details.distro > summary {
@@ -449,4 +437,28 @@ details.distro > pre:last-child { margin-bottom: 0.9rem; }
   .card h2 { font-size: 1.9rem; }
   .time { margin-left: 0; }
   table { font-size: 0.8rem; }
+
+  /* Two-column tables with long code: put the description below the code */
+  table.stack { font-size: 0.88rem; }
+  table.stack,
+  table.stack tbody,
+  table.stack tr,
+  table.stack td { display: block; }
+  table.stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table.stack tr {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  table.stack td {
+    padding: 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+  table.stack td + td { margin-top: 0.35rem; }
 }
